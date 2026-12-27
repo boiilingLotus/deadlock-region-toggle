@@ -7,21 +7,34 @@ It blocks Steam Datagram Relay (SDR) relay IPs in the system firewall. It does n
 modify the game, Steam, or your config files.
 
 > Notice: not affiliated with Valve. Blocking relays is a **strong nudge**, not a
-> guarantee — SDR may still route a match through a relay you left open. Use at
+> guarantee — SDR may still route a match through a relay you left open. Restart
+> Deadlock (or Steam) after changing modes if the old region persists. Use at
 > your own risk.
 
-## Modes
+## Commands
 
-| Command | When | What it blocks | What stays available |
-|---|---|---|---|
-| `na` | Playing solo / want North America | All Latin America: Buenos Aires (`eze`), São Paulo (`gru`), Lima (`lim`), Santiago (`scl`) | North America and the rest of the world |
-| `sa` | Duo with someone in Latin America | Only Brazil: São Paulo (`gru`) | Argentina, Peru, Chile, North America and the rest |
-| `status` | Any time | — | Shows the applied mode |
+| Command | What it does |
+|---|---|
+| `na` | Preset: block all Latin America (`eze`, `gru`, `lim`, `scl`, `msp1`) |
+| `sa` | Preset: block only Brazil (`gru`) |
+| `off` | Turn everything off: remove rules and disable boot persistence |
+| `on` | Turn back on with the saved selection and re-enable boot persistence |
+| `status` | Show current state |
+| `list` | List relays with city/country, region and blocked state |
+| `block <pop\|region> ...` | Block specific relays or a whole region and apply |
+| `unblock <pop\|region> ...` | Unblock specific relays or a region and apply |
+| `allow <pop\|region> ...` | Block everything except the given relays or region |
+| `reset` | Remove all blocks (all regions available) |
+| `gui` | Open the Linux graphical interface |
 
-## Linux (`tl` script)
+Examples: `tl block gru scl`, `tl unblock sa`, `tl allow na`.
+Region aliases: `na`, `nae`, `naw`, `sa`, `eu`, `euw`, `eue`, `asia`, `apac`,
+`india`, `jp`, `kr`, `oce`, `me`, `af`.
 
-Requirements: no Python needed; `regionlock`, `nftables`, `systemd`, `polkit`
-and `iputils` are needed.
+## Linux (`tl` + `gui.py`)
+
+Requirements: `regionlock`, `nftables`, `systemd`, `polkit`, `iputils`. For the
+GUI: Python 3 with `PyGObject` (GTK 3).
 
 Install `regionlock` from the AUR:
 
@@ -44,27 +57,28 @@ Install this toggle:
 ```bash
 git clone https://github.com/boiilingLotus/deadlock-region-toggle.git
 cd deadlock-region-toggle
-install -m755 tl ~/.local/bin/tl     # ~/.local/bin must be in your PATH
+install -m755 tl gui.py ~/.local/bin/     # ~/.local/bin must be in your PATH
 ```
 
-Usage:
+GUI (Linux only for now):
 
 ```bash
-tl na        # block all Latin America
-tl sa        # block only Brazil
-tl status    # current state
+tl gui
 ```
 
-At boot, `regionlock.service` restores mode `na` by default. Do **not** enable
-`regionlock-refresh.timer`: it could reapply the block while someone is playing
-in Latin America.
+The window lists every relay by region with city and country, a checkbox for
+blocked relays, and buttons for Apply, Refresh, NA, SA, Off and On.
+
+At boot, `regionlock.service` restores the saved selection by default; `tl off`
+disables that. Do **not** enable `regionlock-refresh.timer`: it could reapply the
+block while someone is playing in Latin America.
 
 Uninstall:
 
 ```bash
-regionlock teardown
+tl off
 sudo pacman -Rns regionlock
-rm ~/.local/bin/tl
+rm ~/.local/bin/tl ~/.local/bin/gui.py
 ```
 
 ## Windows 10/11 (`tl.ps1` script)
@@ -74,12 +88,14 @@ through UAC), and internet access to fetch Valve's relay list.
 
 1. Download `tl.ps1` from this repo.
 2. Open PowerShell in the folder where you saved it.
-3. Run:
+3. Run any of the commands above, e.g.:
 
 ```powershell
-.\tl.ps1 na        # block all Latin America
-.\tl.ps1 sa        # block only Brazil
-.\tl.ps1 status    # current state
+.\tl.ps1 na          # block all Latin America
+.\tl.ps1 off         # remove all rules
+.\tl.ps1 block gru   # block only Sao Paulo
+.\tl.ps1 list        # show relay codes, descriptions and regions
+.\tl.ps1 status      # current state
 ```
 
 If the execution policy blocks the script, use:
@@ -89,14 +105,9 @@ powershell -ExecutionPolicy Bypass -File .\tl.ps1 na
 ```
 
 Rules are created in the `TL-Deadlock` group of Windows Defender Firewall and
-**survive a reboot**: the last mode stays active. If launched without admin
-rights, the script relaunches itself and shows a UAC prompt.
-
-To remove the rules (as administrator):
-
-```powershell
-Get-NetFirewallRule -Group 'TL-Deadlock' | Remove-NetFirewallRule
-```
+**survive a reboot**. If launched without admin rights, the script relaunches
+itself and shows a UAC prompt. `tl.ps1 off` removes the rules and its saved
+state.
 
 > Note: the Windows backend was not tested on a real Windows PC by the author.
 > Run `.\tl.ps1 status` and check the `TL-Deadlock` group in the firewall before
