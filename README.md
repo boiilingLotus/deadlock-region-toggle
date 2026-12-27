@@ -11,6 +11,9 @@ modify the game, Steam, or your config files.
 > Deadlock (or Steam) after changing modes if the old region persists. Use at
 > your own risk.
 
+> Status: the Linux GUI and CLI are ready. A standalone Windows `.exe` GUI is
+> **in progress**; the Windows CLI (`tl.ps1`) is already available below.
+
 ## Commands
 
 | Command | What it does |
@@ -60,14 +63,20 @@ cd deadlock-region-toggle
 install -m755 tl gui.py ~/.local/bin/     # ~/.local/bin must be in your PATH
 ```
 
-GUI (Linux only for now):
+GUI (Linux only):
 
 ```bash
 tl gui
 ```
 
-The window lists every relay by region with city and country, a checkbox for
-blocked relays, and buttons for Apply, Refresh, NA, SA, Off and On.
+The window has two sections, `[activado]` (relays you can play on) and
+`[desactivado]` (blocked relays), in that order. Each row shows a ✓/✗ state
+mark, a selection checkbox and `<flag> | City (Country)`. Select any number of
+rows and use the four buttons: **activar todo** (activate all),
+**activar seleccionados** (activate selected), **desactivar todo** (deactivate
+all, with a confirmation warning) and **desactivar seleccionados** (deactivate
+selected). Privileged changes go through polkit's graphical prompt, with no
+second password request in the terminal.
 
 At boot, `regionlock.service` restores the saved selection by default; `tl off`
 disables that. Do **not** enable `regionlock-refresh.timer`: it could reapply the

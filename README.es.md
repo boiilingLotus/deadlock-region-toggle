@@ -11,6 +11,10 @@ sistema. No modifica el juego, Steam ni los archivos de configuración.
 > relay que quedó abierto. Si el cambio no se nota, reinicia Deadlock (o Steam).
 > Úsalo bajo tu responsabilidad.
 
+> Estado: la GUI y la CLI de Linux están listas. La versión de Windows con
+> ventana `.exe` está **en desarrollo**; la CLI de Windows (`tl.ps1`) ya está
+> disponible más abajo.
+
 ## Comandos
 
 | Comando | Qué hace |
@@ -60,14 +64,19 @@ cd deadlock-region-toggle
 install -m755 tl gui.py ~/.local/bin/     # ~/.local/bin debe estar en el PATH
 ```
 
-GUI (solo Linux por ahora):
+GUI (solo Linux):
 
 ```bash
 tl gui
 ```
 
-La ventana lista cada relay por región con ciudad y país, una casilla por relay
-bloqueado y botones de Aplicar, Actualizar, NA, SA, Apagar y Encender.
+La ventana tiene dos secciones, **[activado]** (servidores donde se puede jugar)
+y **[desactivado]** (bloqueados), en ese orden. Cada fila muestra `✓`/`✗`, una
+casilla de selección y `<bandera> | Ciudad (País)`. Se pueden marcar varias
+filas y usar los cuatro botones: **activar todo**, **activar seleccionados**,
+**desactivar todo** (con aviso de confirmación) y **desactivar seleccionados**.
+Los cambios se aplican mediante el cuadro gráfico de polkit, sin pedir la
+contraseña también en la terminal.
 
 Al arrancar, `regionlock.service` recupera la selección guardada; `tl off`
 desactiva eso. No actives `regionlock-refresh.timer`: podría reaplicar el bloqueo
